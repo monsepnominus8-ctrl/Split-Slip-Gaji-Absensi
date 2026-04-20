@@ -4,95 +4,289 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SlipSplit – Gabung Slip Gaji & Absensi</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
 <style>
+:root {
+  --teal-50: #E1F5EE;
+  --teal-100: #9FE1CB;
+  --teal-200: #5DCAA5;
+  --teal-400: #1D9E75;
+  --teal-600: #0F6E56;
+  --teal-800: #085041;
+  --gray-50: #F8FAFB;
+  --gray-100: #F1F5F9;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E1;
+  --gray-400: #94A3B8;
+  --gray-500: #64748B;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1E293B;
+  --gray-900: #0F172A;
+  --white: #FFFFFF;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: ‘Sora’, sans-serif; background: #f0fdfa; min-height: 100vh; color: #0f172a; }
-/* ── HEADER ── */
-header { background: linear-gradient(135deg, #134e4a 0%, #0d9488 100%); padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 24px rgba(13,78,74,.35); position: sticky; top: 0; z-index: 100; }
-.logo { font-size: 1.5rem; font-weight: 800; color: white; letter-spacing: -1px; }
-.logo span { color: #5eead4; }
-.company-badge { background: rgba(255,255,255,.15); color: #ccfbf1; padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.2); }
-/* ── MAIN ── */
-main { max-width: 860px; margin: 0 auto; padding: 36px 20px 60px; }
-/* ── STEPS ── */
-.steps { display: flex; background: white; border-radius: 14px; padding: 4px; margin-bottom: 32px; box-shadow: 0 2px 12px rgba(0,0,0,.06); gap: 4px; }
-.step { flex: 1; text-align: center; padding: 10px 6px; border-radius: 10px; font-size: 0.76rem; font-weight: 600; color: #94a3b8; transition: all .3s; }
-.step.active { background: linear-gradient(135deg,#134e4a,#0d9488); color: white; }
-.step.done { color: #0d9488; }
-/* ── UPLOAD ── */
-.upload-zone { background: white; border: 2.5px dashed #99f6e4; border-radius: 20px; padding: 56px 40px; text-align: center; cursor: pointer; transition: all .3s; position: relative; }
-.upload-zone:hover, .upload-zone.drag-over { border-color: #0d9488; background: #f0fdfa; transform: translateY(-3px); box-shadow: 0 8px 30px rgba(13,148,136,.12); }
-.upload-icon { font-size: 3.8rem; margin-bottom: 14px; display: block; }
-.upload-title { font-size: 1.25rem; font-weight: 700; color: #134e4a; margin-bottom: 6px; }
-.upload-subtitle { color: #64748b; font-size: 0.88rem; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--gray-50);
+  min-height: 100vh;
+  color: var(--gray-900);
+  line-height: 1.5;
+}
+
+/* ===== HEADER ===== */
+header {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 40px;
+  height: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.header-left { display: flex; align-items: center; gap: 14px; }
+.logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--teal-600), var(--teal-400));
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.logo-text { font-size: 1.15rem; font-weight: 700; color: var(--gray-900); letter-spacing: -0.5px; }
+.logo-text span { color: var(--teal-400); }
+.divider-v { width: 1px; height: 24px; background: var(--gray-200); }
+.company-name { font-size: 0.8rem; font-weight: 500; color: var(--gray-500); }
+.badge {
+  background: var(--teal-50);
+  color: var(--teal-600);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--teal-100);
+}
+
+/* ===== MAIN ===== */
+main { max-width: 900px; margin: 0 auto; padding: 36px 20px 80px; }
+
+/* ===== HERO ===== */
+.hero { text-align: center; margin-bottom: 32px; padding: 28px 0 8px; }
+.hero h1 { font-size: 1.9rem; font-weight: 800; color: var(--gray-900); letter-spacing: -1px; margin-bottom: 8px; }
+.hero h1 span { color: var(--teal-400); }
+.hero p { font-size: 0.88rem; color: var(--gray-400); }
+
+/* ===== STEPS ===== */
+.steps {
+  display: flex;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  margin-bottom: 24px;
+  gap: 3px;
+  box-shadow: var(--shadow-sm);
+}
+.step {
+  flex: 1; text-align: center; padding: 9px 6px; border-radius: 9px;
+  font-size: 0.73rem; font-weight: 600; color: var(--gray-400); transition: all 0.2s;
+}
+.step.active { background: linear-gradient(135deg, var(--teal-600), var(--teal-400)); color: var(--white); }
+.step.done { color: var(--teal-600); }
+
+/* ===== UPLOAD ZONE ===== */
+.upload-zone {
+  background: var(--white);
+  border: 2px dashed var(--gray-200);
+  border-radius: var(--radius-xl);
+  padding: 56px 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--teal-400);
+  background: var(--teal-50);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(29,158,117,0.12);
+}
 .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-/* ── FILE INFO ── */
-.info-card { background: white; border-radius: 14px; padding: 16px 22px; margin-top: 14px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
-.file-icon-big { font-size: 2.2rem; }
-.file-details { flex: 1; }
-.file-name { font-weight: 600; color: #0f172a; font-size: 0.92rem; word-break: break-all; }
-.file-size { color: #64748b; font-size: 0.8rem; margin-top: 2px; }
-/* ── PERIODE ── */
-.periode-row { background: white; border-radius: 14px; padding: 14px 22px; margin-top: 12px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
-.periode-label { font-size: 0.84rem; font-weight: 600; color: #475569; white-space: nowrap; }
-.periode-input { flex: 1; border: 2px solid #e2e8f0; border-radius: 10px; padding: 8px 14px; font-family: inherit; font-size: 0.9rem; font-weight: 500; color: #0f172a; transition: border-color .2s; }
-.periode-input:focus { outline: none; border-color: #0d9488; }
-/* ── BUTTONS ── */
-.btn-primary { background: linear-gradient(135deg, #0d9488, #059669); color: white; border: none; border-radius: 12px; padding: 14px 32px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all .3s; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px auto 0; box-shadow: 0 4px 16px rgba(13,148,136,.4); }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(13,148,136,.5); }
-.btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-.btn-full { width: 100%; }
-/* ── STATUS ── */
-.status-card { background: white; border-radius: 20px; padding: 48px 40px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
-.spinner { width: 44px; height: 44px; border: 4px solid #e2e8f0; border-top-color: #0d9488; border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 18px; }
+.upload-icon-wrap {
+  width: 72px; height: 72px;
+  background: var(--teal-50);
+  border-radius: var(--radius-lg);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px; font-size: 30px;
+  border: 1px solid var(--teal-100);
+}
+.upload-title { font-size: 1.05rem; font-weight: 700; color: var(--gray-800); margin-bottom: 6px; }
+.upload-subtitle { color: var(--gray-400); font-size: 0.84rem; }
+.upload-hint {
+  display: inline-block; margin-top: 16px;
+  background: var(--gray-100); color: var(--gray-500);
+  padding: 5px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 500;
+}
+
+/* ===== FILE INFO ===== */
+.file-info-card {
+  background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  padding: 14px 20px; margin-top: 12px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm);
+}
+.file-icon-circle {
+  width: 44px; height: 44px; background: var(--teal-50); border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; border: 1px solid var(--teal-100);
+}
+.file-info-text .file-name { font-weight: 600; font-size: 0.875rem; color: var(--gray-800); word-break: break-all; }
+.file-info-text .file-size { font-size: 0.78rem; color: var(--gray-400); margin-top: 2px; }
+
+/* ===== PERIODE ===== */
+.periode-row {
+  background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  padding: 14px 20px; margin-top: 10px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm);
+}
+.periode-label { font-size: 0.84rem; font-weight: 600; color: var(--gray-700); white-space: nowrap; }
+.periode-input {
+  flex: 1; border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
+  padding: 8px 14px; font-family: inherit; font-size: 0.875rem; color: var(--gray-800); outline: none; transition: border-color 0.2s;
+}
+.periode-input:focus { border-color: var(--teal-400); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+
+/* ===== BUTTONS ===== */
+.btn-primary {
+  background: linear-gradient(135deg, var(--teal-600), var(--teal-400));
+  color: var(--white); border: none; border-radius: var(--radius-md);
+  padding: 14px 32px; font-family: inherit; font-size: 0.9rem; font-weight: 700;
+  cursor: pointer; transition: all 0.22s ease;
+  box-shadow: 0 4px 14px rgba(15,110,86,0.35);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,110,86,0.45); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-full { width: 100%; margin-top: 16px; }
+
+/* ===== STATUS ===== */
+.status-card {
+  background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-xl);
+  padding: 56px 40px; text-align: center; box-shadow: var(--shadow-md);
+}
+.spinner-wrap { margin-bottom: 24px; }
+.spinner {
+  width: 48px; height: 48px; border: 3px solid var(--gray-200); border-top-color: var(--teal-400);
+  border-radius: 50%; animation: spin 0.75s linear infinite; margin: 0 auto;
+}
 @keyframes spin { to { transform: rotate(360deg); } }
-.status-title { font-size: 1rem; font-weight: 600; color: #134e4a; margin-bottom: 14px; }
-.progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 0 0 10px; }
-.progress-fill { height: 100%; background: linear-gradient(90deg,#0d9488,#059669); border-radius: 999px; transition: width .4s; }
-.status-detail { color: #64748b; font-size: 0.82rem; }
-/* ── PREVIEW ── */
-.preview-card { background: white; border-radius: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.06); overflow: hidden; }
-.preview-header { padding: 18px 24px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
-.preview-title { font-size: 1rem; font-weight: 700; color: #0f172a; }
-.emp-count { background: #ccfbf1; color: #0d9488; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
-.note-bar { padding: 10px 24px; background: #fffbeb; border-bottom: 1px solid #fef3c7; color: #92400e; font-size: 0.8rem; }
+.status-title { font-size: 1rem; font-weight: 700; color: var(--gray-800); margin-bottom: 20px; }
+.progress-bar {
+  background: var(--gray-100); border-radius: 99px; height: 6px; overflow: hidden;
+  margin: 0 auto; max-width: 360px; margin-bottom: 10px;
+}
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal-600), var(--teal-400)); border-radius: 99px; transition: width 0.3s ease; }
+.status-detail { font-size: 0.82rem; color: var(--gray-400); }
+
+/* ===== PREVIEW ===== */
+.preview-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-md); }
+.preview-header { padding: 18px 24px; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; }
+.preview-title { font-size: 1rem; font-weight: 700; color: var(--gray-800); }
+.emp-count { background: var(--teal-50); color: var(--teal-600); border: 1px solid var(--teal-100); padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+.note-bar { background: #FFFBEB; border-bottom: 1px solid #FEF3C7; color: #92400E; padding: 10px 24px; font-size: 0.8rem; font-weight: 500; }
 .table-wrap { overflow-x: auto; max-height: 420px; overflow-y: auto; }
 table { width: 100%; border-collapse: collapse; }
-th { background: #f8fafc; padding: 10px 14px; text-align: left; font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; position: sticky; top: 0; z-index: 1; }
-td { padding: 8px 14px; border-top: 1px solid #f1f5f9; font-size: 0.86rem; vertical-align: middle; }
-tr:hover td { background: #fafffe; }
-.td-no { color: #94a3b8; font-size: 0.78rem; text-align: center; width: 36px; }
-.td-input { width: 100%; border: 1.5px solid transparent; border-radius: 8px; padding: 5px 9px; font-family: inherit; font-size: 0.86rem; background: transparent; transition: all .2s; min-width: 120px; }
-.td-input:focus { outline: none; border-color: #0d9488; background: #f0fdfa; }
-.td-input.empty { border-color: #fca5a5; background: #fff5f5; }
-.page-badge { background: #f1f5f9; color: #475569; padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
-/* ── DONE ── */
-.done-card { background: linear-gradient(135deg, #134e4a, #0d9488); border-radius: 20px; padding: 50px 40px; text-align: center; color: white; box-shadow: 0 8px 30px rgba(13,78,74,.3); }
-.done-emoji { font-size: 3.5rem; margin-bottom: 14px; }
-.done-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
-.done-subtitle { color: #99f6e4; margin-bottom: 28px; font-size: 0.9rem; }
-.btn-download { background: white; color: #0d9488; border: none; border-radius: 12px; padding: 15px 36px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all .3s; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
-.btn-download:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(0,0,0,.25); }
-.btn-reset { background: transparent; color: #5eead4; border: 1.5px solid rgba(94,234,212,.4); border-radius: 12px; padding: 10px 26px; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; margin-top: 14px; transition: all .2s; display: inline-block; }
-.btn-reset:hover { background: rgba(94,234,212,.1); }
-/* ── MISC ── */
+thead tr { background: var(--gray-50); }
+th {
+  padding: 10px 14px; text-align: left; font-weight: 600; color: var(--gray-500);
+  font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--gray-200); position: sticky; top: 0; z-index: 1; background: var(--gray-50);
+}
+td { padding: 9px 14px; border-top: 1px solid var(--gray-100); font-size: 0.84rem; vertical-align: middle; color: var(--gray-700); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--gray-50); }
+.td-no { color: var(--gray-400); font-size: 0.78rem; text-align: center; width: 36px; font-weight: 600; }
+.td-input {
+  width: 100%; border: 1px solid var(--gray-200); border-radius: 6px;
+  padding: 5px 10px; font-family: inherit; font-size: 0.82rem; color: var(--gray-800);
+  background: transparent; outline: none; transition: all 0.2s; min-width: 120px;
+}
+.td-input:focus { border-color: var(--teal-400); box-shadow: 0 0 0 3px rgba(29,158,117,0.08); background: var(--teal-50); }
+.td-input.empty { border-color: #FCA5A5; background: #FFF5F5; }
+.page-badge { background: var(--gray-100); color: var(--gray-600); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; display: inline-block; }
+
+/* ===== DONE ===== */
+.done-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-xl); padding: 56px 40px; text-align: center; box-shadow: var(--shadow-md); }
+.done-check { width: 72px; height: 72px; background: var(--teal-50); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 32px; border: 1px solid var(--teal-100); }
+.done-title { font-size: 1.5rem; font-weight: 800; color: var(--gray-900); margin-bottom: 8px; letter-spacing: -0.5px; }
+.done-subtitle { color: var(--gray-400); font-size: 0.88rem; margin-bottom: 28px; }
+.done-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.btn-download {
+  background: linear-gradient(135deg, var(--teal-600), var(--teal-400)); color: var(--white); border: none;
+  border-radius: var(--radius-md); padding: 14px 36px; font-family: inherit; font-size: 0.9rem; font-weight: 700;
+  cursor: pointer; transition: all 0.22s; box-shadow: 0 4px 14px rgba(15,110,86,0.35);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-download:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,110,86,0.45); }
+.btn-reset {
+  background: transparent; color: var(--gray-500); border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md); padding: 11px 24px; font-family: inherit; font-size: 0.875rem;
+  font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-reset:hover { background: var(--gray-100); color: var(--gray-700); }
+.file-list-wrap { margin-top: 24px; text-align: left; max-height: 220px; overflow-y: auto; }
+.file-list-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--gray-100); border-radius: var(--radius-sm); margin-bottom: 6px; font-size: 0.8rem; color: var(--gray-700); background: var(--gray-50); word-break: break-all; }
+
+/* ===== MISC ===== */
+.alert { background: #FFFBEB; border: 1px solid #FCD34D; border-radius: var(--radius-md); padding: 12px 18px; font-size: 0.84rem; color: #78350F; margin-bottom: 16px; }
 .hidden { display: none !important; }
-footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.78rem; }
-.alert { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 12px 18px; font-size: 0.84rem; color: #78350f; margin-bottom: 16px; }
-.file-list-wrap { margin-top: 20px; max-height: 200px; overflow-y: auto; text-align: left; }
-.file-list-item { background: rgba(255,255,255,.1); border-radius: 8px; padding: 6px 12px; margin-bottom: 4px; font-size: 0.78rem; color: #ccfbf1; font-weight: 400; word-break: break-all; }
+
+/* ===== FOOTER ===== */
+footer { text-align: center; padding: 28px 20px; border-top: 1px solid var(--gray-200); background: var(--white); }
+.footer-content { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.footer-brand { font-size: 0.8rem; font-weight: 600; color: var(--gray-700); }
+.footer-brand span { color: var(--teal-400); }
+.footer-dev { font-size: 0.73rem; color: var(--gray-400); }
+.footer-dev b { color: var(--gray-600); font-weight: 600; }
+
+@media (max-width: 600px) {
+  header { padding: 0 16px; }
+  main { padding: 24px 14px 60px; }
+  .hero h1 { font-size: 1.5rem; }
+  .upload-zone { padding: 40px 20px; }
+  .done-card, .status-card { padding: 36px 20px; }
+}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="logo">Slip<span>Split</span></div>
-  <div class="company-badge">PT. Abadi Jaya Laxmindo</div>
+  <div class="header-left">
+    <div class="logo-mark">✂️</div>
+    <div class="logo-text">Slip<span>Split</span></div>
+    <div class="divider-v"></div>
+    <div class="company-name">PT. Abadi Jaya Laxmindo</div>
+  </div>
+  <div class="badge">v2.0</div>
 </header>
+
 <main>
+
+  <div class="hero">
+    <h1>Slip Gaji & Absensi <span>per Karyawan</span></h1>
+    <p>Scan, cocokkan, dan unduh PDF slip gaji + absensi tiap karyawan dalam satu klik</p>
+  </div>
+
   <div class="steps">
     <div class="step active" id="step-1">① Upload PDF</div>
     <div class="step" id="step-2">② Scan & Cocokkan</div>
@@ -104,13 +298,14 @@ footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.78rem; 
   <div id="section-upload">
     <div class="upload-zone" id="uploadZone">
       <input type="file" accept=".pdf" id="fileInput">
-      <span class="upload-icon">📄</span>
+      <div class="upload-icon-wrap">📄</div>
       <div class="upload-title">Upload PDF Slip Gaji + Absensi</div>
       <div class="upload-subtitle">Drag & drop atau klik untuk pilih file PDF</div>
+      <div class="upload-hint">Mendukung semua ukuran PDF</div>
     </div>
-    <div class="info-card hidden" id="fileInfo">
-      <span class="file-icon-big">📑</span>
-      <div class="file-details">
+    <div class="file-info-card hidden" id="fileInfo">
+      <div class="file-icon-circle">📑</div>
+      <div class="file-info-text">
         <div class="file-name" id="fileName"></div>
         <div class="file-size" id="fileSize"></div>
       </div>
@@ -120,14 +315,14 @@ footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.78rem; 
       <input type="text" class="periode-input" id="periodeInput" placeholder="Contoh: Maret 2025">
     </div>
     <button class="btn-primary btn-full hidden" id="btnScan" onclick="startScan()">
-      🔍 Scan & Cocokkan Slip + Absensi
+      <span>🔍</span> Scan & Cocokkan Slip + Absensi
     </button>
   </div>
 
   <!-- SCANNING -->
   <div id="section-scanning" class="hidden">
     <div class="status-card">
-      <div class="spinner"></div>
+      <div class="spinner-wrap"><div class="spinner"></div></div>
       <div class="status-title" id="scanStatus">Memuat PDF...</div>
       <div class="progress-bar"><div class="progress-fill" id="scanProgress" style="width:0%"></div></div>
       <div class="status-detail" id="scanDetail">Mohon tunggu</div>
@@ -136,7 +331,7 @@ footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.78rem; 
 
   <!-- PREVIEW -->
   <div id="section-preview" class="hidden">
-    <div class="alert" id="previewAlert" style="display:none"></div>
+    <div class="alert hidden" id="previewAlert"></div>
     <div class="preview-card">
       <div class="preview-header">
         <div class="preview-title">🗂 Daftar Karyawan Terdeteksi (Slip + Absensi)</div>
@@ -158,15 +353,15 @@ footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.78rem; 
         </table>
       </div>
     </div>
-    <button class="btn-primary btn-full" style="margin-top:20px;" onclick="startSplit()">
-      ✂️ Gabungkan Slip & Absensi → ZIP
+    <button class="btn-primary btn-full" style="margin-top:16px;" onclick="startSplit()">
+      <span>✂️</span> Gabungkan Slip & Absensi → ZIP
     </button>
   </div>
 
   <!-- SPLITTING -->
   <div id="section-splitting" class="hidden">
     <div class="status-card">
-      <div class="spinner"></div>
+      <div class="spinner-wrap"><div class="spinner"></div></div>
       <div class="status-title" id="splitStatus">Memproses...</div>
       <div class="progress-bar"><div class="progress-fill" id="splitProgress" style="width:0%"></div></div>
       <div class="status-detail" id="splitDetail">Mohon tunggu</div>
@@ -176,24 +371,27 @@ footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.78rem; 
   <!-- DONE -->
   <div id="section-done" class="hidden">
     <div class="done-card">
-      <div class="done-emoji">✅</div>
+      <div class="done-check">✅</div>
       <div class="done-title">Selesai!</div>
       <div class="done-subtitle" id="doneMsg">0 file PDF berhasil dibuat</div>
-      <button class="btn-download" onclick="downloadZip()">📦 Download Semua (ZIP)</button>
-      <br>
-      <button class="btn-reset" onclick="resetApp()">↩ Upload PDF Lain</button>
+      <div class="done-actions">
+        <button class="btn-download" onclick="downloadZip()">📦 Download Semua (ZIP)</button>
+        <button class="btn-reset" onclick="resetApp()">↩ Upload PDF Lain</button>
+      </div>
       <div class="file-list-wrap" id="fileList"></div>
     </div>
   </div>
+
 </main>
 
 <footer>
-  SlipSplit – Pemisah & Penggabung Slip Gaji + Absensi • PT. Abadi Jaya Laxmindo<br>
-  App Developed by <strong>Aditya Aslami Perdiansyah</strong>
+  <div class="footer-content">
+    <div class="footer-brand">Slip<span>Split</span> — Pemisah & Penggabung Slip Gaji + Absensi · PT. Abadi Jaya Laxmindo</div>
+    <div class="footer-dev">Developed by <b>Aditya Aslami Perdiansyah</b></div>
+  </div>
 </footer>
 
 <script>
-// ==================== FULL JS (sudah diperbaiki) ====================
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 let currentFile = null;
@@ -205,7 +403,8 @@ function normalizeKey(str) {
   return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '');
 }
 
-async function extractInfo(page) { /* fungsi extract Slip Gaji (sama seperti original) */
+// ── EXTRACT INFO SLIP GAJI (TIDAK DIUBAH) ──
+async function extractInfo(page) {
   const tc = await page.getTextContent();
   const vp = page.getViewport({ scale: 1 });
   const W = vp.width; const H = vp.height;
@@ -217,8 +416,16 @@ async function extractInfo(page) { /* fungsi extract Slip Gaji (sama seperti ori
   const leftCombined = leftItems.map(i=>i.text).join('\n');
 
   let id = '', name = '';
-  const idPatterns = [/NIK\s*[:：]\s*(\S+)/i, /NIP\s*[:：]\s*(\S+)/i, /ID\s*(?:Karyawan|Pegawai)?\s*[:：]\s*(\S+)/i, /No\.?\s*(?:Karyawan|Pegawai|Induk)\s*[:：]\s*(\S+)/i];
-  const namePatterns = [/Nama\s*(?:Karyawan|Pegawai|Lengkap)?\s*[:：]\s*([^\n\r:：]+)/i, /Name\s*[:：]\s*([^\n\r:：]+)/i];
+  const idPatterns = [
+    /NIK\s*[:：]\s*(\S+)/i,
+    /NIP\s*[:：]\s*(\S+)/i,
+    /ID\s*(?:Karyawan|Pegawai)?\s*[:：]\s*(\S+)/i,
+    /No\.?\s*(?:Karyawan|Pegawai|Induk)\s*[:：]\s*(\S+)/i
+  ];
+  const namePatterns = [
+    /Nama\s*(?:Karyawan|Pegawai|Lengkap)?\s*[:：]\s*([^\n\r:：]+)/i,
+    /Name\s*[:：]\s*([^\n\r:：]+)/i
+  ];
 
   for (const src of [leftCombined, combined]) {
     if (!id) for (const p of idPatterns) { const m = src.match(p); if (m) { id = m[1].trim(); break; } }
@@ -240,6 +447,7 @@ async function extractInfo(page) { /* fungsi extract Slip Gaji (sama seperti ori
   return { id: id.trim(), name: name.trim() };
 }
 
+// ── EXTRACT INFO ABSENSI (TIDAK DIUBAH) ──
 async function extractAbsensiInfo(page) {
   const tc = await page.getTextContent();
   const items = tc.items.filter(i => i.str && i.str.trim())
@@ -257,7 +465,8 @@ async function extractAbsensiInfo(page) {
 }
 
 function fmtSize(b) { return b < 1048576 ? (b/1024).toFixed(1)+' KB' : (b/1048576).toFixed(2)+' MB'; }
-function extractPeriode(filename) { /* sama seperti original */ 
+
+function extractPeriode(filename) {
   const months = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
   const lower = filename.toLowerCase();
   for (const m of months) {
@@ -270,7 +479,16 @@ function extractPeriode(filename) { /* sama seperti original */
   }
   return '';
 }
-function setStep(n) { for (let i=1;i<=4;i++) { const el=document.getElementById('step-'+i); el.classList.remove('active','done'); if(i<n) el.classList.add('done'); if(i===n) el.classList.add('active'); }}
+
+function setStep(n) {
+  for (let i=1;i<=4;i++) {
+    const el = document.getElementById('step-'+i);
+    el.classList.remove('active','done');
+    if (i < n) el.classList.add('done');
+    if (i === n) el.classList.add('active');
+  }
+}
+
 const SECTIONS = ['section-upload','section-scanning','section-preview','section-splitting','section-done'];
 function showSection(id) { SECTIONS.forEach(s => document.getElementById(s).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
 function show(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -278,7 +496,6 @@ function hide(id) { document.getElementById(id).classList.add('hidden'); }
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-// File upload
 const fileInput = document.getElementById('fileInput');
 const uploadZone = document.getElementById('uploadZone');
 fileInput.addEventListener('change', e => { if(e.target.files[0]) handleFile(e.target.files[0]); });
@@ -295,7 +512,7 @@ function handleFile(file) {
   document.getElementById('periodeInput').value = extractPeriode(file.name);
 }
 
-// START SCAN
+// ── START SCAN (TIDAK DIUBAH) ──
 async function startScan() {
   setStep(2); showSection('section-scanning');
   const elStatus = document.getElementById('scanStatus');
@@ -311,33 +528,32 @@ async function startScan() {
     employees = [];
     const slipList = [], absenList = [];
 
-    // Scan Slip
     for (let p = 1; p <= half; p++) {
       const page = await pdfDoc.getPage(p);
       const info = await extractInfo(page);
       slipList.push({id: info.id, name: info.name, page: p});
       const pct = Math.round((p / totalPages) * 45) + 5;
       elProgress.style.width = pct + '%';
+      elStatus.textContent = `Scanning halaman ${p}/${totalPages}...`;
       elDetail.textContent = `Slip hal. ${p} — ${info.name || ''}`;
       await sleep(0);
     }
 
-    // Scan Absensi
     for (let p = half + 1; p <= totalPages; p++) {
       const page = await pdfDoc.getPage(p);
       const info = await extractAbsensiInfo(page);
       absenList.push({id: info.id, name: info.name, page: p});
       const pct = 50 + Math.round(((p - half) / (totalPages - half)) * 45);
       elProgress.style.width = pct + '%';
+      elStatus.textContent = `Scanning halaman ${p}/${totalPages}...`;
       elDetail.textContent = `Absensi hal. ${p} — ${info.name || ''}`;
       await sleep(0);
     }
 
-    // Matching
     for (let slip of slipList) {
       let bestMatch = null, bestScore = 0;
       for (let abs of absenList) {
-        const score = (normalizeKey(slip.id) === normalizeKey(abs.id)) ? 1 : 
+        const score = (normalizeKey(slip.id) === normalizeKey(abs.id)) ? 1 :
                      (normalizeKey(slip.name) === normalizeKey(abs.name)) ? 0.9 : 0;
         if (score > bestScore) { bestScore = score; bestMatch = abs; }
       }
@@ -367,27 +583,26 @@ function renderPreview() {
   const tbody = document.getElementById('previewTable');
   tbody.innerHTML = '';
   document.getElementById('empCount').textContent = employees.length + ' karyawan';
-
   employees.forEach((emp, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td class="td-no">${i+1}</td>
-      <td><input class="td-input" value="${esc(emp.id)}" onchange="employees[${i}].id=this.value"></td>
-      <td><input class="td-input" value="${esc(emp.name)}" onchange="employees[${i}].name=this.value"></td>
+      <td><input class="td-input${emp.id ? '' : ' empty'}" value="${esc(emp.id)}" onchange="employees[${i}].id=this.value;this.classList.toggle('empty',!this.value)"></td>
+      <td><input class="td-input${emp.name ? '' : ' empty'}" value="${esc(emp.name)}" onchange="employees[${i}].name=this.value;this.classList.toggle('empty',!this.value)"></td>
       <td><span class="page-badge">Slip: ${emp.slipPage}</span></td>
-      <td><span class="page-badge">Absen: ${emp.absenPage}</span></td>`;
+      <td><span class="page-badge">Absen: ${emp.absenPage}</span></td>
+    `;
     tbody.appendChild(tr);
   });
 }
 
-// START SPLIT (sudah anti-error)
+// ── START SPLIT (TIDAK DIUBAH) ──
 async function startSplit() {
   const periode = document.getElementById('periodeInput').value.trim() || 'Unknown';
   setStep(4); showSection('section-splitting');
-
-  const elStatus = document.getElementById('splitStatus') || {textContent:''};
-  const elProgress = document.getElementById('splitProgress') || {style:{width:'0%'}};
-  const elDetail = document.getElementById('splitDetail') || {textContent:''};
+  const elStatus = document.getElementById('splitStatus');
+  const elProgress = document.getElementById('splitProgress');
+  const elDetail = document.getElementById('splitDetail');
 
   try {
     elStatus.textContent = 'Memuat PDF sumber...';
@@ -455,6 +670,8 @@ function resetApp() {
   hide('fileInfo'); hide('periodeRow'); hide('btnScan');
   setStep(1); showSection('section-upload');
 }
+
+console.log('%c✅ SlipSplit v2.0 | Developed by Aditya Aslami Perdiansyah', 'color:#0F6E56; font-weight:bold; font-size:13px;');
 </script>
 </body>
 </html>
