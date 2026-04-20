@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlipSplit – Gabung Slip Gaji & Absensi</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: ‘Sora’, sans-serif; background: #f0fdfa; min-height: 100vh; color: #0f172a; }
+/* ── HEADER ── */
+header { background: linear-gradient(135deg, #134e4a 0%, #0d9488 100%); padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 24px rgba(13,78,74,.35); position: sticky; top: 0; z-index: 100; }
+.logo { font-size: 1.5rem; font-weight: 800; color: white; letter-spacing: -1px; }
+.logo span { color: #5eead4; }
+.company-badge { background: rgba(255,255,255,.15); color: #ccfbf1; padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.2); }
+/* ── MAIN ── */
+main { max-width: 860px; margin: 0 auto; padding: 36px 20px 60px; }
+/* ── STEPS ── */
+.steps { display: flex; background: white; border-radius: 14px; padding: 4px; margin-bottom: 32px; box-shadow: 0 2px 12px rgba(0,0,0,.06); gap: 4px; }
+.step { flex: 1; text-align: center; padding: 10px 6px; border-radius: 10px; font-size: 0.76rem; font-weight: 600; color: #94a3b8; transition: all .3s; }
+.step.active { background: linear-gradient(135deg,#134e4a,#0d9488); color: white; }
+.step.done { color: #0d9488; }
+/* ── UPLOAD ── */
+.upload-zone { background: white; border: 2.5px dashed #99f6e4; border-radius: 20px; padding: 56px 40px; text-align: center; cursor: pointer; transition: all .3s; position: relative; }
+.upload-zone:hover, .upload-zone.drag-over { border-color: #0d9488; background: #f0fdfa; transform: translateY(-3px); box-shadow: 0 8px 30px rgba(13,148,136,.12); }
+.upload-icon { font-size: 3.8rem; margin-bottom: 14px; display: block; }
+.upload-title { font-size: 1.25rem; font-weight: 700; color: #134e4a; margin-bottom: 6px; }
+.upload-subtitle { color: #64748b; font-size: 0.88rem; }
+.upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+/* ── FILE INFO ── */
+.info-card { background: white; border-radius: 14px; padding: 16px 22px; margin-top: 14px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.file-icon-big { font-size: 2.2rem; }
+.file-details { flex: 1; }
+.file-name { font-weight: 600; color: #0f172a; font-size: 0.92rem; word-break: break-all; }
+.file-size { color: #64748b; font-size: 0.8rem; margin-top: 2px; }
+/* ── PERIODE ── */
+.periode-row { background: white; border-radius: 14px; padding: 14px 22px; margin-top: 12px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.periode-label { font-size: 0.84rem; font-weight: 600; color: #475569; white-space: nowrap; }
+.periode-input { flex: 1; border: 2px solid #e2e8f0; border-radius: 10px; padding: 8px 14px; font-family: inherit; font-size: 0.9rem; font-weight: 500; color: #0f172a; transition: border-color .2s; }
+.periode-input:focus { outline: none; border-color: #0d9488; }
+/* ── BUTTONS ── */
+.btn-primary { background: linear-gradient(135deg, #0d9488, #059669); color: white; border: none; border-radius: 12px; padding: 14px 32px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all .3s; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px auto 0; box-shadow: 0 4px 16px rgba(13,148,136,.4); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(13,148,136,.5); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn-full { width: 100%; }
+/* ── STATUS ── */
+.status-card { background: white; border-radius: 20px; padding: 48px 40px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.spinner { width: 44px; height: 44px; border: 4px solid #e2e8f0; border-top-color: #0d9488; border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 18px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.status-title { font-size: 1rem; font-weight: 600; color: #134e4a; margin-bottom: 14px; }
+.progress-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 0 0 10px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg,#0d9488,#059669); border-radius: 999px; transition: width .4s; }
+.status-detail { color: #64748b; font-size: 0.82rem; }
+/* ── PREVIEW ── */
+.preview-card { background: white; border-radius: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.06); overflow: hidden; }
+.preview-header { padding: 18px 24px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+.preview-title { font-size: 1rem; font-weight: 700; color: #0f172a; }
+.emp-count { background: #ccfbf1; color: #0d9488; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+.note-bar { padding: 10px 24px; background: #fffbeb; border-bottom: 1px solid #fef3c7; color: #92400e; font-size: 0.8rem; }
+.table-wrap { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { background: #f8fafc; padding: 10px 14px; text-align: left; font-size: 0.74rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .5px; position: sticky; top: 0; z-index: 1; }
+td { padding: 8px 14px; border-top: 1px solid #f1f5f9; font-size: 0.86rem; vertical-align: middle; }
+tr:hover td { background: #fafffe; }
+.td-no { color: #94a3b8; font-size: 0.78rem; text-align: center; width: 36px; }
+.td-input { width: 100%; border: 1.5px solid transparent; border-radius: 8px; padding: 5px 9px; font-family: inherit; font-size: 0.86rem; background: transparent; transition: all .2s; min-width: 120px; }
+.td-input:focus { outline: none; border-color: #0d9488; background: #f0fdfa; }
+.td-input.empty { border-color: #fca5a5; background: #fff5f5; }
+.page-badge { background: #f1f5f9; color: #475569; padding: 3px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+/* ── DONE ── */
+.done-card { background: linear-gradient(135deg, #134e4a, #0d9488); border-radius: 20px; padding: 50px 40px; text-align: center; color: white; box-shadow: 0 8px 30px rgba(13,78,74,.3); }
+.done-emoji { font-size: 3.5rem; margin-bottom: 14px; }
+.done-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+.done-subtitle { color: #99f6e4; margin-bottom: 28px; font-size: 0.9rem; }
+.btn-download { background: white; color: #0d9488; border: none; border-radius: 12px; padding: 15px 36px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all .3s; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+.btn-download:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(0,0,0,.25); }
+.btn-reset { background: transparent; color: #5eead4; border: 1.5px solid rgba(94,234,212,.4); border-radius: 12px; padding: 10px 26px; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; margin-top: 14px; transition: all .2s; display: inline-block; }
+.btn-reset:hover { background: rgba(94,234,212,.1); }
+/* ── MISC ── */
+.hidden { display: none !important; }
+footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 0.78rem; }
+.alert { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 12px 18px; font-size: 0.84rem; color: #78350f; margin-bottom: 16px; }
+.file-list-wrap { margin-top: 20px; max-height: 200px; overflow-y: auto; text-align: left; }
+.file-list-item { background: rgba(255,255,255,.1); border-radius: 8px; padding: 6px 12px; margin-bottom: 4px; font-size: 0.78rem; color: #ccfbf1; font-weight: 400; word-break: break-all; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Slip<span>Split</span></div>
+  <div class="company-badge">PT. Abadi Jaya Laxmindo</div>
+</header>
+<main>
+  <div class="steps">
+    <div class="step active" id="step-1">① Upload PDF</div>
+    <div class="step" id="step-2">② Scan & Cocokkan</div>
+    <div class="step" id="step-3">③ Preview & Edit</div>
+    <div class="step" id="step-4">④ Download ZIP</div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div id="section-upload">
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" accept=".pdf" id="fileInput">
+      <span class="upload-icon">📄</span>
+      <div class="upload-title">Upload PDF Slip Gaji + Absensi</div>
+      <div class="upload-subtitle">Drag & drop atau klik untuk pilih file PDF</div>
+    </div>
+    <div class="info-card hidden" id="fileInfo">
+      <span class="file-icon-big">📑</span>
+      <div class="file-details">
+        <div class="file-name" id="fileName"></div>
+        <div class="file-size" id="fileSize"></div>
+      </div>
+    </div>
+    <div class="periode-row hidden" id="periodeRow">
+      <span class="periode-label">📅 Periode Slip:</span>
+      <input type="text" class="periode-input" id="periodeInput" placeholder="Contoh: Maret 2025">
+    </div>
+    <button class="btn-primary btn-full hidden" id="btnScan" onclick="startScan()">
+      🔍 Scan & Cocokkan Slip + Absensi
+    </button>
+  </div>
+
+  <!-- SCANNING -->
+  <div id="section-scanning" class="hidden">
+    <div class="status-card">
+      <div class="spinner"></div>
+      <div class="status-title" id="scanStatus">Memuat PDF...</div>
+      <div class="progress-bar"><div class="progress-fill" id="scanProgress" style="width:0%"></div></div>
+      <div class="status-detail" id="scanDetail">Mohon tunggu</div>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div id="section-preview" class="hidden">
+    <div class="alert" id="previewAlert" style="display:none"></div>
+    <div class="preview-card">
+      <div class="preview-header">
+        <div class="preview-title">🗂 Daftar Karyawan Terdeteksi (Slip + Absensi)</div>
+        <div class="emp-count" id="empCount">0 karyawan</div>
+      </div>
+      <div class="note-bar">✏️ ID dan Nama bisa diedit. Setiap karyawan akan digabungkan menjadi 1 PDF (Slip + Absensi).</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:38px; text-align:center">No</th>
+              <th style="min-width:110px">ID Karyawan</th>
+              <th style="min-width:200px">Nama Karyawan</th>
+              <th style="min-width:90px">Hal. Slip</th>
+              <th style="min-width:110px">Hal. Absensi</th>
+            </tr>
+          </thead>
+          <tbody id="previewTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <button class="btn-primary btn-full" style="margin-top:20px;" onclick="startSplit()">
+      ✂️ Gabungkan Slip & Absensi → ZIP
+    </button>
+  </div>
+
+  <!-- SPLITTING -->
+  <div id="section-splitting" class="hidden">
+    <div class="status-card">
+      <div class="spinner"></div>
+      <div class="status-title" id="splitStatus">Memproses...</div>
+      <div class="progress-bar"><div class="progress-fill" id="splitProgress" style="width:0%"></div></div>
+      <div class="status-detail" id="splitDetail">Mohon tunggu</div>
+    </div>
+  </div>
+
+  <!-- DONE -->
+  <div id="section-done" class="hidden">
+    <div class="done-card">
+      <div class="done-emoji">✅</div>
+      <div class="done-title">Selesai!</div>
+      <div class="done-subtitle" id="doneMsg">0 file PDF berhasil dibuat</div>
+      <button class="btn-download" onclick="downloadZip()">📦 Download Semua (ZIP)</button>
+      <br>
+      <button class="btn-reset" onclick="resetApp()">↩ Upload PDF Lain</button>
+      <div class="file-list-wrap" id="fileList"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  SlipSplit – Pemisah & Penggabung Slip Gaji + Absensi • PT. Abadi Jaya Laxmindo<br>
+  App Developed by <strong>Aditya Aslami Perdiansyah</strong>
+</footer>
+
+<script>
+// ==================== FULL JS (sudah diperbaiki) ====================
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let currentFile = null;
+let employees = [];
+let zipBlob = null;
+let totalPages = 0;
+
+function normalizeKey(str) {
+  return String(str || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+}
+
+async function extractInfo(page) { /* fungsi extract Slip Gaji (sama seperti original) */
+  const tc = await page.getTextContent();
+  const vp = page.getViewport({ scale: 1 });
+  const W = vp.width; const H = vp.height;
+  const items = tc.items.filter(i => i.str && i.str.trim())
+    .map(i => ({ text: i.str.trim(), x: i.transform[4], y: i.transform[5], nx: i.transform[4]/W, ny: i.transform[5]/H }));
+  const sorted = [...items].sort((a,b) => Math.abs(b.y-a.y)>2 ? b.y-a.y : a.x-b.x);
+  const leftItems = sorted.filter(i => i.nx < 0.55);
+  const combined = sorted.map(i=>i.text).join('\n');
+  const leftCombined = leftItems.map(i=>i.text).join('\n');
+
+  let id = '', name = '';
+  const idPatterns = [/NIK\s*[:：]\s*(\S+)/i, /NIP\s*[:：]\s*(\S+)/i, /ID\s*(?:Karyawan|Pegawai)?\s*[:：]\s*(\S+)/i, /No\.?\s*(?:Karyawan|Pegawai|Induk)\s*[:：]\s*(\S+)/i];
+  const namePatterns = [/Nama\s*(?:Karyawan|Pegawai|Lengkap)?\s*[:：]\s*([^\n\r:：]+)/i, /Name\s*[:：]\s*([^\n\r:：]+)/i];
+
+  for (const src of [leftCombined, combined]) {
+    if (!id) for (const p of idPatterns) { const m = src.match(p); if (m) { id = m[1].trim(); break; } }
+    if (!name) for (const p of namePatterns) { const m = src.match(p); if (m) { name = m[1].trim().replace(/\s+/g,' '); break; } }
+    if (id && name) break;
+  }
+  if (!name || !id) {
+    const skipRx = /^(pt\.|cv\.|slip|gaji|payroll|periode|bulan|tanggal|department|divisi|bagian|jabatan|date|keterangan|potongan|tunjangan|total|bersih|kotor)/i;
+    const topLeft = leftItems.filter(i => i.ny > 0.5);
+    if (!name) {
+      const cand = topLeft.find(i => !skipRx.test(i.text) && !/^\d[\d\s.,-]*$/.test(i.text) && i.text.length > 2);
+      if (cand) name = cand.text;
+    }
+    if (!id) {
+      const numCand = topLeft.find(i => /^\d{3,10}$/.test(i.text) || /^[a-z0-9]{4,15}$/i.test(i.text));
+      if (numCand) id = numCand.text;
+    }
+  }
+  return { id: id.trim(), name: name.trim() };
+}
+
+async function extractAbsensiInfo(page) {
+  const tc = await page.getTextContent();
+  const items = tc.items.filter(i => i.str && i.str.trim())
+    .map(i => ({ text: i.str.trim() }));
+  let id = '', name = '';
+  for (let item of items.slice(0,15)) {
+    const t = item.text;
+    if (/^[A-Za-z0-9]{4,15}$/.test(t) && /\d/.test(t)) { id = t; break; }
+  }
+  for (let item of items.slice(0,15)) {
+    const t = item.text;
+    if (t.length > 3 && /[A-Za-z]/.test(t) && !/^\d+$/.test(t)) { name = t; break; }
+  }
+  return { id: id.trim(), name: name.trim() };
+}
+
+function fmtSize(b) { return b < 1048576 ? (b/1024).toFixed(1)+' KB' : (b/1048576).toFixed(2)+' MB'; }
+function extractPeriode(filename) { /* sama seperti original */ 
+  const months = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+  const lower = filename.toLowerCase();
+  for (const m of months) {
+    const idx = lower.indexOf(m);
+    if (idx !== -1) {
+      const tail = filename.substring(idx);
+      const match = tail.match(/(\w+)\s+(\d{4})/);
+      if (match) return match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase() + ' ' + match[2];
+    }
+  }
+  return '';
+}
+function setStep(n) { for (let i=1;i<=4;i++) { const el=document.getElementById('step-'+i); el.classList.remove('active','done'); if(i<n) el.classList.add('done'); if(i===n) el.classList.add('active'); }}
+const SECTIONS = ['section-upload','section-scanning','section-preview','section-splitting','section-done'];
+function showSection(id) { SECTIONS.forEach(s => document.getElementById(s).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+function show(id) { document.getElementById(id).classList.remove('hidden'); }
+function hide(id) { document.getElementById(id).classList.add('hidden'); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// File upload
+const fileInput = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+fileInput.addEventListener('change', e => { if(e.target.files[0]) handleFile(e.target.files[0]); });
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('drag-over'); if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+function handleFile(file) {
+  if (!file.name.toLowerCase().endsWith('.pdf')) { alert('Hanya file PDF yang didukung!'); return; }
+  currentFile = file;
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = fmtSize(file.size);
+  show('fileInfo'); show('periodeRow'); show('btnScan');
+  document.getElementById('periodeInput').value = extractPeriode(file.name);
+}
+
+// START SCAN
+async function startScan() {
+  setStep(2); showSection('section-scanning');
+  const elStatus = document.getElementById('scanStatus');
+  const elProgress = document.getElementById('scanProgress');
+  const elDetail = document.getElementById('scanDetail');
+
+  try {
+    const buffer = await currentFile.arrayBuffer();
+    const pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+    totalPages = pdfDoc.numPages;
+    const half = Math.floor(totalPages / 2);
+
+    employees = [];
+    const slipList = [], absenList = [];
+
+    // Scan Slip
+    for (let p = 1; p <= half; p++) {
+      const page = await pdfDoc.getPage(p);
+      const info = await extractInfo(page);
+      slipList.push({id: info.id, name: info.name, page: p});
+      const pct = Math.round((p / totalPages) * 45) + 5;
+      elProgress.style.width = pct + '%';
+      elDetail.textContent = `Slip hal. ${p} — ${info.name || ''}`;
+      await sleep(0);
+    }
+
+    // Scan Absensi
+    for (let p = half + 1; p <= totalPages; p++) {
+      const page = await pdfDoc.getPage(p);
+      const info = await extractAbsensiInfo(page);
+      absenList.push({id: info.id, name: info.name, page: p});
+      const pct = 50 + Math.round(((p - half) / (totalPages - half)) * 45);
+      elProgress.style.width = pct + '%';
+      elDetail.textContent = `Absensi hal. ${p} — ${info.name || ''}`;
+      await sleep(0);
+    }
+
+    // Matching
+    for (let slip of slipList) {
+      let bestMatch = null, bestScore = 0;
+      for (let abs of absenList) {
+        const score = (normalizeKey(slip.id) === normalizeKey(abs.id)) ? 1 : 
+                     (normalizeKey(slip.name) === normalizeKey(abs.name)) ? 0.9 : 0;
+        if (score > bestScore) { bestScore = score; bestMatch = abs; }
+      }
+      if (bestMatch && bestScore > 0) {
+        employees.push({
+          id: slip.id || bestMatch.id || '',
+          name: slip.name || bestMatch.name || '',
+          slipPage: slip.page,
+          absenPage: bestMatch.page
+        });
+      }
+    }
+
+    elProgress.style.width = '100%';
+    elStatus.textContent = `Selesai! ${employees.length} karyawan berhasil dicocokkan.`;
+    await sleep(600);
+    renderPreview();
+    setStep(3); showSection('section-preview');
+  } catch (err) {
+    console.error(err);
+    alert('Error membaca PDF: ' + err.message);
+    resetApp();
+  }
+}
+
+function renderPreview() {
+  const tbody = document.getElementById('previewTable');
+  tbody.innerHTML = '';
+  document.getElementById('empCount').textContent = employees.length + ' karyawan';
+
+  employees.forEach((emp, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="td-no">${i+1}</td>
+      <td><input class="td-input" value="${esc(emp.id)}" onchange="employees[${i}].id=this.value"></td>
+      <td><input class="td-input" value="${esc(emp.name)}" onchange="employees[${i}].name=this.value"></td>
+      <td><span class="page-badge">Slip: ${emp.slipPage}</span></td>
+      <td><span class="page-badge">Absen: ${emp.absenPage}</span></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// START SPLIT (sudah anti-error)
+async function startSplit() {
+  const periode = document.getElementById('periodeInput').value.trim() || 'Unknown';
+  setStep(4); showSection('section-splitting');
+
+  const elStatus = document.getElementById('splitStatus') || {textContent:''};
+  const elProgress = document.getElementById('splitProgress') || {style:{width:'0%'}};
+  const elDetail = document.getElementById('splitDetail') || {textContent:''};
+
+  try {
+    elStatus.textContent = 'Memuat PDF sumber...';
+    elProgress.style.width = '5%';
+
+    const buffer = await currentFile.arrayBuffer();
+    const srcPdf = await PDFLib.PDFDocument.load(new Uint8Array(buffer));
+    const zip = new JSZip();
+    const fileNames = [];
+
+    for (let i = 0; i < employees.length; i++) {
+      const emp = employees[i];
+      const empId = (emp.id || `EMP${String(i+1).padStart(3,'0')}`).replace(/[\\/:*?"<>|]/g,'_');
+      const empNm = (emp.name || `Karyawan_${i+1}`).replace(/[\\/:*?"<>|]/g,'_');
+
+      elStatus.textContent = `Memproses: ${emp.name || empNm}`;
+      elDetail.textContent = `${i+1} dari ${employees.length}`;
+      elProgress.style.width = Math.round((i / employees.length) * 88 + 5) + '%';
+
+      const newPdf = await PDFLib.PDFDocument.create();
+      const indices = [];
+      if (emp.slipPage) indices.push(emp.slipPage - 1);
+      if (emp.absenPage) indices.push(emp.absenPage - 1);
+
+      const copied = await newPdf.copyPages(srcPdf, indices);
+      copied.forEach(p => newPdf.addPage(p));
+
+      const pdfBytes = await newPdf.save();
+      const fname = `${empId} - ${empNm} - Slip & Absensi - ${periode}.pdf`;
+      zip.file(fname, pdfBytes);
+      fileNames.push(fname);
+      await sleep(8);
+    }
+
+    elStatus.textContent = 'Membuat ZIP...';
+    elProgress.style.width = '95%';
+    zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+
+    elProgress.style.width = '100%';
+    document.getElementById('doneMsg').textContent = `${employees.length} file PDF (Slip + Absensi) berhasil dibuat`;
+    const listEl = document.getElementById('fileList');
+    listEl.innerHTML = fileNames.map(f => `<div class="file-list-item">📄 ${esc(f)}</div>`).join('');
+    showSection('section-done');
+  } catch (err) {
+    console.error(err);
+    alert('Error saat memproses:\n' + err.message);
+    setStep(3); showSection('section-preview');
+  }
+}
+
+function downloadZip() {
+  if (!zipBlob) return;
+  const periode = document.getElementById('periodeInput').value.trim() || 'Slip';
+  const url = URL.createObjectURL(zipBlob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Slip & Absensi ${periode} - PT. Abadi Jaya Laxmindo.zip`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetApp() {
+  currentFile = null; employees = []; zipBlob = null; totalPages = 0;
+  fileInput.value = '';
+  hide('fileInfo'); hide('periodeRow'); hide('btnScan');
+  setStep(1); showSection('section-upload');
+}
+</script>
+</body>
+</html>
